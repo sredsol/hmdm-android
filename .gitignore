@@ -8,3 +8,7 @@
 .externalNativeBuild
 example/
 app/release
+*.jks
+*.keystore
+signing.properties
+*.apk

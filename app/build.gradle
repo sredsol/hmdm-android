@@ -41,8 +41,8 @@ android {
         // downgrade the dependency to com.fasterxml.jackson to 2.13.5
         minSdkVersion 26
         targetSdkVersion 34
-        versionCode 16440
-        versionName "6.44"
+        versionCode 16442
+        versionName "6.44.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         dataBinding {
             enabled = true
@@ -55,17 +55,17 @@ android {
         multiDexEnabled true
 
         // Default URL of the web panel (scheme + host!)
-        buildConfigField("String", "BASE_URL", "\"https://app.h-mdm.com\"")
+        buildConfigField("String", "BASE_URL", "\"https://hmdm.sredsol.com\"")
         // URL of the secondary address of your web panel, called when the primary host is not available.
         // Could be equal to the BASE_URL parameter
-        buildConfigField("String", "SECONDARY_BASE_URL", "\"https://app.h-mdm.com\"")
+        buildConfigField("String", "SECONDARY_BASE_URL", "\"https://hmdm.sredsol.com\"")
         // Relative path of the web panel on the server. Keep it empty if installed in the root
         buildConfigField("String", "SERVER_PROJECT", "\"\"")
         // This parameter manages how the device ID should be set up at first start
         // "user" - user enters it manually
         // "suggest" - user can select among few predefined values (IMEI, serial, MAC)
         // "imei", "serial", "mac" - set the selected parameter as device ID without user interaction
-        buildConfigField("String", "DEVICE_ID_CHOICE", "\"user\"")
+        buildConfigField("String", "DEVICE_ID_CHOICE", "\"serial\"")
         // Configuration key from the enrollment JSON (String)
         buildConfigField("String", "ENROLLMENT_CONFIG_KEY", "null")
         // ID of the customer enrolling devices (in multi-tenant setup only)
@@ -98,12 +98,12 @@ android {
         buildConfigField("Boolean", "DEVICE_ADMIN_DEBUG", "false")
         // Set to true to enable kiosk mode even if the app can't draw over other windows
         // This may be required for weak devices where drawing over other windows is disabled by OS
-        buildConfigField("Boolean", "ENABLE_KIOSK_WITHOUT_OVERLAYS", "false")
+        buildConfigField("Boolean", "ENABLE_KIOSK_WITHOUT_OVERLAYS", "true")
         // Foreground service for MQTT: prevents OS from killing MQTT service on weak devices
         buildConfigField("Boolean", "MQTT_SERVICE_FOREGROUND", "true")
         // Set Headwind MDM to default launcher at early time of the first start
         // to prevent the user from clicking Home and stop initializing Headwind MDM
-        buildConfigField("Boolean", "SET_DEFAULT_LAUNCHER_EARLY", "false")
+        buildConfigField("Boolean", "SET_DEFAULT_LAUNCHER_EARLY", "true")
         // Adjust application selection on TV boxes
         buildConfigField("Boolean", "SELECTED_ITEM_BY_CLICK", "false")
         // Adjust application selection on TV boxes
@@ -114,11 +114,29 @@ android {
         // (this option is banned by Play Protect in some countries!)
         buildConfigField("Boolean", "USE_ACCESSIBILITY", "false")
     }
+    signingConfigs {
+        release {
+            def signingFile = rootProject.file("signing.properties")
+            if (signingFile.exists()) {
+                def props = new Properties()
+                signingFile.withInputStream { props.load(it) }
+                storeFile rootProject.file(props.getProperty("storeFile", "release-keystore.jks"))
+                storePassword props.getProperty("storePassword")
+                keyAlias props.getProperty("keyAlias")
+                keyPassword props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             debuggable false
+            def signingFile = rootProject.file("signing.properties")
+            if (signingFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
         debug {
             minifyEnabled false
